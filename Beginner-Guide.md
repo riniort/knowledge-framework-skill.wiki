@@ -29,45 +29,6 @@ The human user remains responsible for decisions such as:
 
 Never ask the agent to “make validation pass by any means.” Ask it to identify and correct the underlying problem.
 
-## Start the agent in the repository root
-
-Clone the repository first, then open Codex or Claude Code with this directory as its working directory:
-
-```text
-knowledge-framework-skill/
-```
-
-The working directory matters because relative script and file paths in this guide start at the repository root.
-
-## How Codex should load the workflow
-
-If `knowledge-framework-skill` is installed and visible in Codex, invoke it explicitly:
-
-```text
-Use $knowledge-framework-skill to guide this task.
-```
-
-If the skill is not installed or does not appear in the skill selector, give Codex the repository path directly:
-
-```text
-Read skills/knowledge-framework-skill/SKILL.md completely before acting.
-Follow its routing instructions and load only the references needed for this task.
-```
-
-The repository stores the distributable skill under `skills/knowledge-framework-skill/`. Do not assume every Codex installation automatically discovers that path. Explicitly naming the file is the safe fallback.
-
-## How Claude Code should load the workflow
-
-Start Claude Code in the repository root and explicitly ask it to read the skill contract:
-
-```text
-Read skills/knowledge-framework-skill/SKILL.md completely before acting.
-Treat it as the workflow contract for this task.
-Load only the reference files it routes you to.
-```
-
-Do not assume that a Codex-oriented repository layout will be discovered automatically by another coding agent. Direct file instructions make the workflow portable.
-
 ## Choose a capable model before you begin
 
 This project asks an AI agent to reason across source evidence, structured records, validation rules, repository files, and sometimes visually complex material. Model choice therefore affects both the quality of the work and the likelihood that subtle evidence problems will be noticed.
@@ -118,6 +79,45 @@ repository files, use terminal tools, and preserve valid JSONL.
 Model capability does not replace evidence controls. Even with a recommended model, run the repository's deterministic validators, review diffs, verify source locators and dates, and keep publication decisions under human control. For an `ai_cross_checked` review, use a genuinely separate agent session and preferably a different model or provider so the second review is less likely to repeat the same error.
 
 Official references: [Codex model selection](https://learn.chatgpt.com/docs/models), [Codex image inputs](https://learn.chatgpt.com/docs/image-inputs), [Claude Code CLI model selection](https://docs.anthropic.com/en/docs/claude-code/cli-usage), [Claude vision guidance](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prompt-templates-and-variables), and [ZCode model configuration](https://zcode.z.ai/en/docs/configuration).
+
+## Start the agent in the repository root
+
+Clone the repository first, then open Codex or Claude Code with this directory as its working directory:
+
+```text
+knowledge-framework-skill/
+```
+
+The working directory matters because relative script and file paths in this guide start at the repository root.
+
+## How Codex should load the workflow
+
+If `knowledge-framework-skill` is installed and visible in Codex, invoke it explicitly:
+
+```text
+Use $knowledge-framework-skill to guide this task.
+```
+
+If the skill is not installed or does not appear in the skill selector, give Codex the repository path directly:
+
+```text
+Read skills/knowledge-framework-skill/SKILL.md completely before acting.
+Follow its routing instructions and load only the references needed for this task.
+```
+
+The repository stores the distributable skill under `skills/knowledge-framework-skill/`. Do not assume every Codex installation automatically discovers that path. Explicitly naming the file is the safe fallback.
+
+## How Claude Code should load the workflow
+
+Start Claude Code in the repository root and explicitly ask it to read the skill contract:
+
+```text
+Read skills/knowledge-framework-skill/SKILL.md completely before acting.
+Treat it as the workflow contract for this task.
+Load only the reference files it routes you to.
+```
+
+Do not assume that a Codex-oriented repository layout will be discovered automatically by another coding agent. Direct file instructions make the workflow portable.
 
 ## Recommended first-session prompt
 
