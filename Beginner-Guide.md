@@ -1,5 +1,7 @@
 # Beginner Guide
 
+ภาษาไทย: [[คู่มือผู้เริ่มต้นภาษาไทย|Beginner-Guide-Thai]]
+
 This guide assumes you have never built a knowledge base, used JSONL, or worked with a search index. It also assumes you will probably use **Codex** or **Claude Code** to inspect files, run commands, create practice records, and diagnose errors.
 
 You do not need to type every command or edit every JSON field by hand. The recommended learning pattern is:
