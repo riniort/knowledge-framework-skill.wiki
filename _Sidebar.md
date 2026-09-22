@@ -1,0 +1,14 @@
+## Developer documentation
+
+- [[Home]]
+- [[Architecture]]
+- [[Record Contract|Record-Contract]]
+- [[Training Pipeline|Training-Pipeline]]
+- [[Inference and Search|Inference-and-Search]]
+- [[CLI Reference|CLI-Reference]]
+- [[Testing and CI|Testing-and-CI]]
+- [[Contributing]]
+
+---
+
+[Source repository](https://github.com/riniort/knowledge-framework-skill)
