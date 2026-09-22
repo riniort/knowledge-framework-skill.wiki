@@ -1,6 +1,7 @@
 ## Developer documentation
 
 - [[Home]]
+- [[Beginner Guide|Beginner-Guide]]
 - [[Architecture]]
 - [[Record Contract|Record-Contract]]
 - [[Training Pipeline|Training-Pipeline]]
