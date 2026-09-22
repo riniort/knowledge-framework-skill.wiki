@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Beginner Guide|Beginner-Guide]]
+- [[คู่มือผู้เริ่มต้นภาษาไทย|Beginner-Guide-Thai]]
 - [[Architecture]]
 - [[Record Contract|Record-Contract]]
 - [[Training Pipeline|Training-Pipeline]]
