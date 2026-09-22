@@ -68,6 +68,57 @@ Load only the reference files it routes you to.
 
 Do not assume that a Codex-oriented repository layout will be discovered automatically by another coding agent. Direct file instructions make the workflow portable.
 
+## Choose a capable model before you begin
+
+This project asks an AI agent to reason across source evidence, structured records, validation rules, repository files, and sometimes visually complex material. Model choice therefore affects both the quality of the work and the likelihood that subtle evidence problems will be noticed.
+
+Use one of these models when it is available to you:
+
+| Agent or platform | Recommended model | How to select it | Why it fits this project |
+| --- | --- | --- | --- |
+| Claude Code | The latest available **Claude Opus** model | Start Claude Code with `claude --model opus`, or select Opus with Claude Code's model controls | Opus is the recommended Claude tier here for difficult reasoning, coding, source comparison, and visual inspection. The `opus` alias selects the current Opus model available in your environment. |
+| Codex | **GPT-5.6 Sol** (`gpt-5.6-sol`) | Use the model picker or `/model`; in the CLI you may start with `codex --model gpt-5.6-sol` | Sol is suited to complex, open-ended work that requires analysis, judgment, tool use, and polished repository changes. |
+| GLM-based coding agent | **GLM-5.3-Flash** | Select `GLM-5.3-Flash` in the agent's model settings; confirm that the provider and connection mode preserve image input | It combines coding and agentic abilities with native multimodal support for screenshots, images, charts, and visual documents. |
+| Another coding agent | A model with **comparable high-level reasoning and coding ability plus native vision capability** | Check the model documentation and the active agent configuration before starting | The provider name is less important than meeting every capability requirement below. |
+
+Model names and availability change over time. Prefer the newest available model within the recommended family, but do not silently substitute a smaller or less capable model merely because it is faster or cheaper. If your account does not provide one of the named models, use the checklist below instead of guessing from marketing labels.
+
+### Vision capability is a critical requirement
+
+For the complete workflow, treat vision as required—not as an optional convenience. A text-only model cannot independently inspect evidence that exists in scanned pages, screenshots, diagrams, charts, tables rendered as images, or page layouts. Optical character recognition alone may also lose spatial relationships, labels, footnotes, or formatting that changes the meaning.
+
+The requirement applies to the complete path, not only the underlying model. The coding agent, provider, API protocol, and current session must all allow the image or rendered page to reach the model. A model that supports vision through one provider may be exposed as text-only through another integration.
+
+Before trusting a model for this project, confirm all of the following:
+
+- strong reasoning for ambiguous, multi-step evidence decisions;
+- strong coding and repository-editing ability;
+- native image or vision input in the interface you are actually using;
+- the ability to inspect screenshots, scans, diagrams, charts, and rendered PDF pages;
+- file and terminal tools for reading the repository and running deterministic validation;
+- enough context capacity for the relevant source, schema, and workflow instructions;
+- reliable structured-output handling, especially JSON and JSONL;
+- willingness to preserve uncertainty and fail closed instead of inventing missing facts.
+
+If any source contains meaningful visual information and the active agent cannot inspect it, stop that part of the workflow. Switch to a vision-capable model or have a qualified human inspect the original. Do not let the agent infer visual content from a filename, surrounding prose, OCR alone, or your incomplete description.
+
+You can use this check at the beginning of a session:
+
+```text
+Before starting, identify the active model shown by this agent's configuration
+and confirm whether this session can inspect image inputs and rendered PDF pages.
+Do not claim a capability merely from memory or from the model's self-description;
+use the visible model picker, settings, or provider documentation.
+
+If vision is unavailable, stop before evaluating any visual evidence and tell me
+what model or session setting I need to change. Also confirm that you can read
+repository files, use terminal tools, and preserve valid JSONL.
+```
+
+Model capability does not replace evidence controls. Even with a recommended model, run the repository's deterministic validators, review diffs, verify source locators and dates, and keep publication decisions under human control. For an `ai_cross_checked` review, use a genuinely separate agent session and preferably a different model or provider so the second review is less likely to repeat the same error.
+
+Official references: [Codex model selection](https://learn.chatgpt.com/docs/models), [Codex image inputs](https://learn.chatgpt.com/docs/image-inputs), [Claude Code CLI model selection](https://docs.anthropic.com/en/docs/claude-code/cli-usage), [Claude vision guidance](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prompt-templates-and-variables), and [ZCode model configuration](https://zcode.z.ai/en/docs/configuration).
+
 ## Recommended first-session prompt
 
 Use this with either coding agent. For Codex, prepend `Use $knowledge-framework-skill` when the skill is available.
