@@ -421,31 +421,177 @@ Or ask your coding agent:
 Check the installed Git and Python versions without changing the system. Tell me whether this repository's documented commands can run. If `python` is unavailable on Windows, check whether `py` is available. Do not install anything.
 ```
 
-## Step 2: Clone the repository
+## Step 2: Choose learning mode or your own project
 
-Choose a parent folder, then run:
+This repository is a **reusable template/framework**, not the destination for your subject knowledge.
+
+Choose one of these modes before continuing.
+
+### Mode A: Learn without creating a real knowledge project
+
+Use this mode to complete the fictional walkthrough only:
 
 ```bash
 git clone https://github.com/riniort/knowledge-framework-skill.git
 cd knowledge-framework-skill
 ```
 
-Confirm that you are in the correct folder:
+Keep all practice work under `sandbox/`. Do not push practice or subject-specific data back to this repository.
+
+### Mode B: Create your own subject-specific skill
+
+Use this mode before adding real working knowledge.
+
+Choose a name that describes your subject. Use fewer than 64 characters and only lowercase letters, numbers, and hyphens. Examples:
+
+```text
+your-own-subject-skill
+plant-care-skill
+product-support-knowledge-skill
+research-methods-skill
+```
+
+Avoid keeping the generic name `knowledge-framework-skill` for a domain project. A specific name makes the skill's purpose and trigger clearer.
+
+Clone the framework into a folder with your new project name:
+
+```bash
+git clone https://github.com/riniort/knowledge-framework-skill.git your-own-subject-skill
+cd your-own-subject-skill
+```
+
+At this moment, Git still considers the original template repository to be `origin`. **Remove that remote before adding any subject data:**
+
+```bash
+git remote -v
+git remote remove origin
+git remote -v
+```
+
+The final command should show no remotes. This removes only the Git connection; it does not delete your local files.
+
+Create a new empty repository under your own GitHub account or organization. Use a matching name such as:
+
+```text
+https://github.com/YOUR-ACCOUNT/your-own-subject-skill
+```
+
+When creating it on GitHub, leave it empty if possible—do not add another README, license, or `.gitignore` during creation—because those files already exist locally.
+
+Connect the local project to **your** repository:
+
+```bash
+git remote add origin https://github.com/YOUR-ACCOUNT/your-own-subject-skill.git
+git remote -v
+git remote get-url --push origin
+```
+
+Before any push, verify that the push URL:
+
+- contains your account or organization;
+- contains your new repository name;
+- does **not** contain `riniort/knowledge-framework-skill`.
+
+Do not continue to `git push` if this check is wrong.
+
+### Rename the skill inside your project
+
+The repository folder name and the internal skill name are separate. Rename both.
+
+Example:
+
+```bash
+git mv skills/knowledge-framework-skill skills/your-own-subject-skill
+```
+
+Then update at least:
+
+- `skills/your-own-subject-skill/SKILL.md`
+  - change frontmatter `name` to `your-own-subject-skill`;
+  - rewrite `description` so it clearly describes your subject and trigger cases;
+- `skills/your-own-subject-skill/agents/openai.yaml`
+  - update `display_name`;
+  - update `short_description`;
+  - change `$knowledge-framework-skill` in `default_prompt` to `$your-own-subject-skill`;
+- `.github/workflows/ci.yml`
+  - update paths from `skills/knowledge-framework-skill/` to the new folder;
+- root `README.md`, `CONTRIBUTING.md`, and other command examples
+  - update paths and project-specific wording;
+- the adopting project's domain vocabulary and authority-ranking policy.
+
+Search for remaining generic references:
+
+```bash
+git grep -n "knowledge-framework-skill\|Knowledge Framework Skill"
+```
+
+Review every match rather than replacing blindly. Preserve the original project name where it is part of required attribution in `NOTICE`, license-related text, or adaptation history.
+
+Keep the renamed production `references/knowledge-records.jsonl` empty until your own source, rights, schema, and verification policies are ready.
+
+### Ask Codex or Claude Code to perform the rename safely
+
+Replace the placeholders before sending this prompt:
+
+```text
+Turn this cloned framework into my own subject-specific project.
+
+New repository name: YOUR-OWN-SUBJECT-SKILL
+New skill name: YOUR-OWN-SUBJECT-SKILL
+My Git hosting account or organization: YOUR-ACCOUNT
+My new repository URL: https://github.com/YOUR-ACCOUNT/YOUR-OWN-SUBJECT-SKILL.git
+Knowledge subject: DESCRIBE-YOUR-SUBJECT
+
+Requirements:
+1. First show `git remote -v` and stop if the push URL is not the original template URL I expect.
+2. Remove the original `origin`; never push or create branches on riniort/knowledge-framework-skill.
+3. Add my new repository as `origin` and show both fetch and push URLs.
+4. Rename the repository's internal skill folder and update SKILL.md metadata, agents/openai.yaml, CI paths, root documentation, and command examples.
+5. Preserve Apache-2.0 licensing and original attribution in NOTICE.
+6. Keep the production knowledge-records.jsonl empty.
+7. Do not add real subject data yet.
+8. Run the complete validation suite using the renamed paths.
+9. Show me git status, the diff summary, and any remaining generic-name matches.
+10. Do not commit or push until I explicitly approve after reviewing the remote URL and diff.
+```
+
+### Verify your repository identity
+
+Whether you use Mode A or Mode B, confirm:
 
 ```bash
 git status
+git remote -v
 ```
 
-You should see the `main` branch and no unexpected changes.
+For Mode B, `origin` must point to your repository. For Mode A, treat the original repository as read-only and do not push.
+
+> **Critical rule:** Real or subject-specific knowledge belongs only in a repository controlled by the user or their organization—not in `riniort/knowledge-framework-skill`.
+
+Generic improvements to the reusable framework may be proposed upstream through the normal contribution process, but those changes must not contain private, proprietary, or subject-specific knowledge records.
+
+### Path substitution for the rest of this guide
+
+Later examples use:
+
+```text
+skills/knowledge-framework-skill/
+```
+
+If you renamed the skill, replace that path in every command with your new path, for example:
+
+```text
+skills/your-own-subject-skill/
+```
 
 ## Step 3: Understand the important folders
 
 ```text
-knowledge-framework-skill/
+<your-project-name>/
 ├── README.md
 ├── PROJECT.md
 ├── .github/workflows/ci.yml
-└── skills/knowledge-framework-skill/
+└── skills/<your-skill-name>/
     ├── SKILL.md
     ├── agents/openai.yaml
     ├── references/
@@ -467,7 +613,7 @@ knowledge-framework-skill/
 
 `SKILL.md` tells Codex how to choose and execute workflows. The files under `references/` contain detailed policies loaded only when needed. The files under `scripts/` perform deterministic operations.
 
-Agent prompt:
+Agent prompt (substitute the renamed skill path when using Mode B):
 
 ```text
 Read skills/knowledge-framework-skill/SKILL.md and inspect the repository tree. Explain the role of SKILL.md, references, scripts, fixtures, the canonical store, and generated indexes in beginner-friendly language. Do not edit files or run write-producing commands.
@@ -1134,6 +1280,9 @@ Answer using only eligible records returned by the framework search. Separate th
 | Search returns zero results | Publication, review, date, scope, or relevance gate failed | Inspect `excluded` and the fail-closed warning |
 | Search uses the wrong historical rule | Incorrect or missing effective interval | Verify effective dates and supersession links |
 | Default index cannot be read | `knowledge-index.json` has not been built | Run `build_index.py` and pass `--index` explicitly |
+| Push would go to `riniort/knowledge-framework-skill` | The cloned template remote was not replaced | Stop immediately, remove or correct `origin`, and verify `git remote get-url --push origin` |
+| CI cannot find the skill after renaming | Workflow paths still use `skills/knowledge-framework-skill/` | Update CI and documentation to the renamed skill directory |
+| Codex does not show the renamed skill | Metadata or installation/discovery path still uses the old name | Check the folder, `SKILL.md` name, interface prompt, and the active Codex skill location |
 
 Diagnostic prompt:
 
@@ -1145,24 +1294,40 @@ Diagnose this error without changing files first. Read the relevant validator or
 
 # Part 11: Safe workflow for a real adopting project
 
-Do not turn this reusable repository into a domain database. Instead:
+Do not turn the original reusable repository into a domain database. Before adding real knowledge, the project must have its own name, its own Git repository, and an `origin` controlled by the user or their organization.
 
-1. Create a separate project for the intended knowledge domain.
-2. Copy or depend on the framework skill and scripts according to your project design.
-3. Define domain names, source types, and authority-ranking policy.
-4. Maintain domain records in that project's canonical JSONL store.
-5. Store downloaded working evidence outside the reusable framework repository.
-6. Validate every candidate.
-7. Perform real source verification before publication.
-8. Use a different AI agent for independent cross-checking.
-9. Audit relationships.
-10. Rebuild the index from canonical records.
-11. Run dated searches and fail-closed tests.
-12. Preserve attribution and source rights.
+The minimum ownership gate is:
+
+```bash
+git remote -v
+git remote get-url --push origin
+```
+
+The output must point to your repository and must not point to `riniort/knowledge-framework-skill`.
+
+Then:
+
+1. Rename the project and skill to match the intended knowledge subject.
+2. Route `origin` to a repository controlled by the user or their organization.
+3. Update metadata, CI paths, documentation, and command examples.
+4. Preserve the framework's license and attribution.
+5. Define domain names, source types, and authority-ranking policy.
+6. Maintain domain records only in that project's canonical JSONL store.
+7. Store downloaded working evidence outside the reusable framework repository.
+8. Validate every candidate.
+9. Perform real source verification before publication.
+10. Use a different AI agent for independent cross-checking.
+11. Audit relationships.
+12. Rebuild the index from canonical records.
+13. Run dated searches and fail-closed tests.
+14. Preserve source rights and attribution.
 
 ## Minimum pre-publication checklist
 
 - [ ] Record schema is valid.
+- [ ] Project and internal skill names match the intended subject.
+- [ ] `origin` belongs to the user or their organization.
+- [ ] The push URL does not point to `riniort/knowledge-framework-skill`.
 - [ ] ID is stable and unique.
 - [ ] Source URL is direct and correct.
 - [ ] Authority is correctly identified.
@@ -1181,7 +1346,7 @@ Do not turn this reusable repository into a domain database. Instead:
 Agent handoff prompt for a real project:
 
 ```text
-Prepare a training plan for this knowledge domain. Do not ingest anything yet. Identify candidate sources, rights questions, authority-ranking policy, proposed domain/source_type vocabulary, effective-date risks, verification steps, independent cross-check strategy, test cases, and publication gates. Separate decisions that require human approval from deterministic work the agent can perform.
+First verify that this project has a subject-specific name and that `origin` points to my repository, not riniort/knowledge-framework-skill. Then prepare a training plan for this knowledge domain. Do not ingest anything yet. Identify candidate sources, rights questions, authority-ranking policy, proposed domain/source_type vocabulary, effective-date risks, verification steps, independent cross-check strategy, test cases, and publication gates. Separate decisions that require human approval from deterministic work the agent can perform.
 ```
 
 ---
@@ -1198,10 +1363,16 @@ git status
 
 Do not commit the practice sandbox unless you are intentionally developing new synthetic tests.
 
-Final review prompt:
+Final review prompt for changes to the reusable template:
 
 ```text
-Perform a pre-commit review. Run the complete validation suite, compile checks, git diff --check, secret scan, generated-artifact scan, and confirm the reusable production store is empty. Show git status and summarize every changed file. Do not commit or push; stop for my review.
+Perform a pre-commit review. Run the complete validation suite, compile checks, git diff --check, secret scan, generated-artifact scan, and confirm the reusable production store is empty. Show git status, summarize every changed file, and show `git remote -v` plus `git remote get-url --push origin`. Fail the review if the push URL points to riniort/knowledge-framework-skill or any repository I do not control. Do not commit or push; stop for my review.
+```
+
+For your own subject-specific repository, use this version instead:
+
+```text
+Perform a pre-commit review of my subject-specific skill. Run the complete validation suite, compile checks, git diff --check, secret scan, generated-artifact scan, relationship audit, and representative dated searches. Confirm that every canonical record is intentional and validated; do not require the domain store to be empty. Show git status, summarize every changed file, and show `git remote -v` plus `git remote get-url --push origin`. Fail the review if the push URL points to riniort/knowledge-framework-skill or any repository I do not control. Do not commit or push; stop for my review.
 ```
 
 Continue with:
