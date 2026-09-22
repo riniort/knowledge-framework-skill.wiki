@@ -1,8 +1,208 @@
 # Beginner Guide
 
-This guide assumes you have never built a knowledge base, used JSONL, or worked with a search index. It explains both the commands and the reasons behind them.
+This guide assumes you have never built a knowledge base, used JSONL, or worked with a search index. It also assumes you will probably use **Codex** or **Claude Code** to inspect files, run commands, create practice records, and diagnose errors.
 
-You will begin with the included fictional data, then create a complete practice record, validate it, observe why a draft is hidden, publish it, build an index, and retrieve it with a dated query.
+You do not need to type every command or edit every JSON field by hand. The recommended learning pattern is:
+
+> ask the coding agent → read its explanation → inspect the proposed change → allow the scoped action → verify the result
+
+You will begin with the included fictional data, then ask your agent to help create a complete practice record, validate it, demonstrate why a draft is hidden, publish it only after an explicit verification checkpoint, build an index, and retrieve it with a dated query.
+
+The terminal commands remain in the guide so you can understand and independently verify what the agent runs.
+
+---
+
+# How to use this guide with Codex or Claude Code
+
+## The coding agent is an operator, not the authority
+
+Codex or Claude Code can read the repository, edit files, execute the bundled scripts, interpret errors, and show diffs. It cannot make weak evidence trustworthy merely by changing a status field.
+
+The human user remains responsible for decisions such as:
+
+- whether a source is authoritative enough for the intended use;
+- whether copying or summarizing the source is permitted;
+- whether the locator and effective dates are correct;
+- whether verification work actually occurred;
+- whether a record may be published;
+- whether changes may be committed or pushed.
+
+Never ask the agent to “make validation pass by any means.” Ask it to identify and correct the underlying problem.
+
+## Start the agent in the repository root
+
+Clone the repository first, then open Codex or Claude Code with this directory as its working directory:
+
+```text
+knowledge-framework-skill/
+```
+
+The working directory matters because relative script and file paths in this guide start at the repository root.
+
+## How Codex should load the workflow
+
+If `knowledge-framework-skill` is installed and visible in Codex, invoke it explicitly:
+
+```text
+Use $knowledge-framework-skill to guide this task.
+```
+
+If the skill is not installed or does not appear in the skill selector, give Codex the repository path directly:
+
+```text
+Read skills/knowledge-framework-skill/SKILL.md completely before acting.
+Follow its routing instructions and load only the references needed for this task.
+```
+
+The repository stores the distributable skill under `skills/knowledge-framework-skill/`. Do not assume every Codex installation automatically discovers that path. Explicitly naming the file is the safe fallback.
+
+## How Claude Code should load the workflow
+
+Start Claude Code in the repository root and explicitly ask it to read the skill contract:
+
+```text
+Read skills/knowledge-framework-skill/SKILL.md completely before acting.
+Treat it as the workflow contract for this task.
+Load only the reference files it routes you to.
+```
+
+Do not assume that a Codex-oriented repository layout will be discovered automatically by another coding agent. Direct file instructions make the workflow portable.
+
+## Recommended first-session prompt
+
+Use this with either coding agent. For Codex, prepend `Use $knowledge-framework-skill` when the skill is available.
+
+```text
+I am a beginner. Help me learn this repository by doing the work with me.
+
+First read skills/knowledge-framework-skill/SKILL.md completely. Then:
+1. Explain the repository structure in plain language.
+2. Do not modify any file yet.
+3. Show me the exact validation command you want to run and why.
+4. Run read-only checks after explaining them.
+5. Summarize the result without hiding errors.
+
+Rules for the whole session:
+- Work only inside this repository and a clearly named sandbox directory.
+- Keep references/knowledge-records.jsonl empty.
+- Use fictional data only.
+- Do not change candidate records to published unless I explicitly approve after reviewing the evidence checklist.
+- Do not commit or push unless I explicitly ask.
+- Before each file change, tell me which file will change and why.
+- After each change, show the relevant diff and run the appropriate validation.
+- If evidence is insufficient, fail closed instead of guessing.
+```
+
+## Recommended operating modes
+
+Use increasingly powerful agent actions only as needed:
+
+| Stage | What the agent may do | What you should review |
+| --- | --- | --- |
+| Orientation | Read files and explain architecture | Confirm it identified the correct canonical store and scripts |
+| Validation | Run read-only validation and tests | Read failures; do not accept “probably fine” |
+| Sandbox practice | Create fictional files under `sandbox/` | Inspect filenames, source text, record fields, and diff |
+| Verification | Compare evidence bytes, locator, dates, rights, and summary | Decide whether verification is genuinely complete |
+| Publication | Change review/publication fields after approval | Confirm required audit fields and rerun all gates |
+| Version control | Show status and diff | Commit or push only when you intentionally request it |
+
+## Permission and safety guidance
+
+Coding agents may request permission to edit files, run commands, access the network, or interact with Git hosting. For this tutorial:
+
+- Read-only repository inspection is low risk.
+- Running the bundled validators and tests is expected.
+- Limit writes to `sandbox/` until you intentionally change the framework.
+- Read a command before approving it, especially if it deletes files, changes Git history, installs software, or sends data externally.
+- Do not bypass permission controls merely to make the tutorial faster.
+- Do not give the agent secrets, private source documents, or credentials as record content.
+- Do not let the agent commit generated indexes, caches, downloaded evidence, or practice files.
+
+## Human and agent responsibilities
+
+| Responsibility | Coding agent | Human user |
+| --- | --- | --- |
+| Explain repository files | Performs | Reviews and asks questions |
+| Run deterministic scripts | Performs | Approves scope and reads output |
+| Generate fictional practice data | Performs | Confirms it is fictional and isolated |
+| Detect schema and relationship errors | Performs | Decides how the underlying record should be corrected |
+| Verify source authority and applicability | Assists with evidence gathering | Owns the acceptance decision |
+| Assign `source_verified` | Prepares change after approval | Confirms verification actually occurred |
+| Perform independent AI cross-check | A different agent/session may perform | Confirms independence and reviews findings |
+| Commit or push | Performs only when asked | Authorizes the external change |
+
+## Prompt pattern for reliable agent work
+
+A strong request contains four parts:
+
+```text
+Goal: What should be achieved?
+Context: Which files, records, dates, or errors matter?
+Constraints: What must not change, and what evidence gates apply?
+Done when: Which commands must pass and what output must be shown?
+```
+
+Example:
+
+```text
+Goal: Create one fictional candidate record in sandbox/ and validate it.
+Context: Use skills/knowledge-framework-skill/SKILL.md and the record schema.
+Constraints: Do not edit the production store. Do not publish the record. Use only Python standard library tools and local fictional evidence.
+Done when: Schema validation and evidence-hash validation pass, the relationship audit reports zero errors, and you show me the created files and commands.
+```
+
+## Do not ask for hidden automation
+
+For your first walkthrough, avoid vague requests such as:
+
+```text
+Set everything up and make it work.
+```
+
+That prompt hides important decisions. Prefer small checkpoints:
+
+1. inspect;
+2. explain;
+3. create a draft;
+4. validate;
+5. review evidence;
+6. approve publication;
+7. rebuild and search;
+8. inspect Git changes.
+
+## Optional persistent instructions
+
+After you understand the workflow, you may encode short repository rules for repeated sessions:
+
+- Codex loads `AGENTS.md` as durable repository guidance.
+- Current Claude Code documentation says it can also read `AGENTS.md`, either by itself or alongside `CLAUDE.md`.
+- Use `CLAUDE.md` only for guidance that is specifically useful to Claude Code.
+
+For a repository used by both agents, a concise root `AGENTS.md` can be the shared baseline. This reduces duplicated rules that may drift apart.
+
+Do not create either file merely because this guide mentions it. Add persistent instructions only when your team wants them committed and maintained. Keep them concise and point to `skills/knowledge-framework-skill/SKILL.md` rather than copying the entire skill into multiple files.
+
+Example rules for either instruction file:
+
+```markdown
+## Knowledge framework rules
+
+- Read `skills/knowledge-framework-skill/SKILL.md` before knowledge-base work.
+- Keep the reusable production `knowledge-records.jsonl` empty.
+- Use fictional data only in repository fixtures and sandboxes.
+- Never publish on structural validation alone.
+- Run `python skills/knowledge-framework-skill/scripts/quick_validate.py` after framework changes.
+- Stop before commit or push unless the user explicitly requests it.
+```
+
+Official tool documentation:
+
+- [Codex best practices](https://learn.chatgpt.com/guides/best-practices)
+- [Codex skills](https://learn.chatgpt.com/docs/build-skills)
+- [Codex project instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+- [Claude Code setup](https://docs.anthropic.com/en/docs/claude-code/getting-started)
+- [Claude Code CLI and permission options](https://docs.anthropic.com/en/docs/claude-code/cli-usage)
+- [Claude Code project configuration](https://code.claude.com/docs/en/claude-directory)
 
 ## What this project does
 
@@ -215,6 +415,12 @@ py --version
 
 If `py` works, you may replace `python` with `py` in the commands below.
 
+Or ask your coding agent:
+
+```text
+Check the installed Git and Python versions without changing the system. Tell me whether this repository's documented commands can run. If `python` is unavailable on Windows, check whether `py` is available. Do not install anything.
+```
+
 ## Step 2: Clone the repository
 
 Choose a parent folder, then run:
@@ -261,6 +467,12 @@ knowledge-framework-skill/
 
 `SKILL.md` tells Codex how to choose and execute workflows. The files under `references/` contain detailed policies loaded only when needed. The files under `scripts/` perform deterministic operations.
 
+Agent prompt:
+
+```text
+Read skills/knowledge-framework-skill/SKILL.md and inspect the repository tree. Explain the role of SKILL.md, references, scripts, fixtures, the canonical store, and generated indexes in beginner-friendly language. Do not edit files or run write-producing commands.
+```
+
 ---
 
 # Part 3: Run the existing framework
@@ -296,6 +508,12 @@ What these checks mean:
 
 If a check fails, read the first `FAIL` line and the error text below it. Do not continue to publication until all failures are understood.
 
+Agent prompt:
+
+```text
+Run the framework's complete read-only validation suite. Before running it, show me the exact command. Afterward, explain every PASS or FAIL category and distinguish a test failure from a warning. Do not modify records to silence a failure.
+```
+
 ## Step 5: Build an index from fictional data
 
 Run this as one line:
@@ -313,6 +531,12 @@ The command should report:
 - a record count.
 
 Run the command a second time. With unchanged input, the index hash should remain the same.
+
+Agent prompt:
+
+```text
+Using only the bundled synthetic fixture, build two indexes in a temporary or sandbox location. Compare their byte-level SHA-256 hashes and explain what deterministic means. Do not write an index into the canonical references directory and do not commit generated output.
+```
 
 ## Step 6: Search two different dates
 
@@ -347,6 +571,12 @@ Why the result changes:
 - V2 supersedes V1.
 - V1 remains stored so historical queries can still find it.
 
+Agent prompt:
+
+```text
+Search the bundled fictional fixture for blue-lantern as of 2021-06-01 and 2024-01-01. Explain why the selected record changes. Show the effective-date comparison, publication gate, review gate, and citation fields. Do not use external knowledge.
+```
+
 ## Step 7: Read the search output
 
 The output is JSON. Focus on these fields first:
@@ -366,6 +596,12 @@ The output is JSON. Focus on these fields first:
 | `warning` | Fail-closed message when no result is eligible |
 
 The score ranks candidates. A high score does not prove that a record is correct.
+
+Ask the agent to teach rather than merely summarize:
+
+```text
+Walk through the search JSON field by field. For each field, tell me whether it is a gate, ranking signal, citation value, diagnostic count, or raw record data. Explain why a high score cannot replace source verification.
+```
 
 ---
 
@@ -446,6 +682,14 @@ sandbox/
 
 The script generates the hash from the exact source bytes, so you do not need to type the hash manually.
 
+You may ask the agent to create these files instead of copying the script manually:
+
+```text
+Create the fictional practice walkthrough under sandbox/ exactly as described in the Beginner Guide. Before writing, list the files you will create. Do not edit the framework's production knowledge-records.jsonl or any bundled fixture. After writing, show the generated record and explain each field. Do not publish it.
+```
+
+After the agent finishes, run `git status` or ask it to show the status. Confirm that only the intended sandbox files are new.
+
 ## Step 9: Understand every record field
 
 The generated record contains:
@@ -491,6 +735,12 @@ Two different hashes appear in this workflow:
 
 They are not expected to match.
 
+Agent prompt:
+
+```text
+Validate sandbox/records.jsonl against both the schema and sandbox evidence bytes. Explain the two different SHA-256 hashes in the output. If validation fails, diagnose the root cause and propose the smallest correction; do not weaken the validator or fabricate evidence.
+```
+
 ## Step 11: Observe a controlled failure
 
 Open `sandbox/evidence/stellar-watering.txt` and add one character. Do not regenerate the record.
@@ -510,6 +760,12 @@ python sandbox/create_practice_record.py
 ```
 
 Then rerun validation and confirm success.
+
+Agent prompt:
+
+```text
+Demonstrate hash mismatch safely in the sandbox: preserve the original state, change only the fictional evidence bytes, run validation, explain the expected rejection, then restore the sandbox by rerunning the documented generator. Do not touch repository fixtures or production records.
+```
 
 ## Step 12: Audit relationships
 
@@ -558,6 +814,12 @@ Look for:
 
 This is expected. Structural validation does not automatically make evidence trustworthy or publishable.
 
+Agent prompt:
+
+```text
+Build a sandbox index from the candidate draft and search for stellar watering as of 2026-06-01. Do not change statuses. Show why the record is indexed but still ineligible, and identify the exclusion counters responsible for the fail-closed result.
+```
+
 ---
 
 # Part 5: Verify and publish the practice record
@@ -576,6 +838,14 @@ For a real record, source verification means directly checking all of the follow
 8. Scope and exceptions match the intended application.
 
 The practice source is fictional and local. The next step simulates completed verification only for learning the mechanics.
+
+Use the agent as a checklist facilitator:
+
+```text
+Review the fictional practice record against the source-verification checklist. For every item, report PASS, FAIL, or NOT APPLICABLE and cite the field or evidence inspected. Do not change review_status or publication_status. End by asking me whether I approve the practice-only promotion.
+```
+
+For real knowledge, do not approve promotion until you personally understand any unresolved item. An agent's confident wording is not evidence.
 
 ## Step 15: Promote the fictional record
 
@@ -626,6 +896,12 @@ Then audit again:
 python skills/knowledge-framework-skill/scripts/audit_relationships.py sandbox/records.jsonl --fail-on-error
 ```
 
+Agent prompt after you approve the fictional exercise:
+
+```text
+I approve promotion of this fictional practice record only. Apply the documented source_verified and published fields to sandbox/records.jsonl. Do not change the summary, dates, authority, locator, license, URL, or content hash. Show the diff, then rerun evidence validation and relationship audit. Stop if either fails.
+```
+
 ## Step 16: Rebuild and search
 
 Rebuild the index because the canonical record changed:
@@ -655,6 +931,12 @@ python skills/knowledge-framework-skill/scripts/search_knowledge.py "stellar wat
 No record should be eligible because the fictional rule begins on 2026-01-01.
 
 This demonstrates that publication approval and date applicability are separate gates.
+
+Agent prompt:
+
+```text
+Rebuild the sandbox index from the promoted canonical record. Search as of 2026-06-01 and 2025-06-01. Explain why one query succeeds and the other fails. Show the exact date comparison and confirm that no generated index is staged for commit.
+```
 
 ## Step 17: Inspect citations
 
@@ -825,6 +1107,12 @@ State what is missing or unresolved, such as:
 
 When evidence is insufficient, explain what would unblock the answer instead of inventing a conclusion.
 
+Reusable answer prompt:
+
+```text
+Answer using only eligible records returned by the framework search. Separate the response into Sourced facts, Inference, Calculation, and Uncertainty. Include record ID, title, authority, source URL, exact locator, and relevant effective date. Never cite the generated index as authority. If evidence_sufficient is false or evidence conflicts, fail closed and identify what evidence is needed.
+```
+
 ---
 
 # Part 10: Common errors and how to fix them
@@ -846,6 +1134,12 @@ When evidence is insufficient, explain what would unblock the answer instead of 
 | Search returns zero results | Publication, review, date, scope, or relevance gate failed | Inspect `excluded` and the fail-closed warning |
 | Search uses the wrong historical rule | Incorrect or missing effective interval | Verify effective dates and supersession links |
 | Default index cannot be read | `knowledge-index.json` has not been built | Run `build_index.py` and pass `--index` explicitly |
+
+Diagnostic prompt:
+
+```text
+Diagnose this error without changing files first. Read the relevant validator or audit code and the record contract. Explain the root cause, identify the smallest safe fix, and tell me which invariant would be violated by a shortcut. Wait for my approval before editing canonical records.
+```
 
 ---
 
@@ -884,6 +1178,12 @@ Do not turn this reusable repository into a domain database. Instead:
 - [ ] Search tests cover relevant dates.
 - [ ] Answer behavior fails closed when evidence is missing.
 
+Agent handoff prompt for a real project:
+
+```text
+Prepare a training plan for this knowledge domain. Do not ingest anything yet. Identify candidate sources, rights questions, authority-ranking policy, proposed domain/source_type vocabulary, effective-date risks, verification steps, independent cross-check strategy, test cases, and publication gates. Separate decisions that require human approval from deterministic work the agent can perform.
+```
+
 ---
 
 # Part 12: Cleanup and next steps
@@ -897,6 +1197,12 @@ git status
 ```
 
 Do not commit the practice sandbox unless you are intentionally developing new synthetic tests.
+
+Final review prompt:
+
+```text
+Perform a pre-commit review. Run the complete validation suite, compile checks, git diff --check, secret scan, generated-artifact scan, and confirm the reusable production store is empty. Show git status and summarize every changed file. Do not commit or push; stop for my review.
+```
 
 Continue with:
 
